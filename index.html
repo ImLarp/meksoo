@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>meksoo — digital studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff; --fg: #080808; --muted: rgba(0,0,0,.58);
+      --line: rgba(0,0,0,.13); --glass: rgba(255,255,255,.28);
+      --edge: rgba(255,255,255,.82); --shadow: 0 24px 80px rgba(0,0,0,.13);
+      --ease: cubic-bezier(.2,.75,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden; transition: color .9s var(--ease), background .9s var(--ease);
+    }
+    body.dark { --bg:#050505; --fg:#fff; --muted:rgba(255,255,255,.62); --line:rgba(255,255,255,.17); --glass:rgba(255,255,255,.075); --edge:rgba(255,255,255,.42); --shadow:0 24px 90px rgba(0,0,0,.45); }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .theme-wipe { position: fixed; inset: 0 0 auto; height: 0; background: #050505; z-index: 99; pointer-events: none; }
+    body.dark .theme-wipe { background: #fff; }
+    .hero { min-height: 100svh; position: relative; display:grid; place-items:center; isolation:isolate; overflow:hidden; background:var(--bg); }
+    .hero-word {
+      position:relative; z-index:2; margin:0; font-size:clamp(6rem,22vw,25rem); line-height:.78; letter-spacing:-.085em; font-weight:900;
+      transform:scaleY(1.13); color:transparent; -webkit-text-stroke:1px color-mix(in srgb, var(--fg) 20%, transparent);
+      background:linear-gradient(180deg, color-mix(in srgb,var(--fg) 88%, transparent), color-mix(in srgb,var(--fg) 45%, transparent));
+      -webkit-background-clip:text; background-clip:text; filter:drop-shadow(0 14px 28px rgba(0,0,0,.06));
+      animation:word-in 1.5s var(--ease) both;
+      user-select:none;
+    }
+    @keyframes word-in { from { opacity:0; transform:translateY(35px) scaleY(1.18); filter:blur(16px); } to {opacity:1; transform:translateY(0) scaleY(1.13); filter:blur(0);} }
+    .hero-caption { position:absolute; z-index:3; bottom:34px; left:50%; transform:translateX(-50%); font-size:10px; text-transform:uppercase; letter-spacing:.28em; color:var(--muted); }
+    .aurora-field { position:absolute; inset:0; perspective:1100px; pointer-events:none; overflow:hidden; }
+    .float-cube { position:absolute; width:var(--s); height:var(--s); left:var(--x); top:var(--y); transform-style:preserve-3d; opacity:var(--o); animation:aurora var(--t) ease-in-out infinite alternate; will-change:transform; }
+    .float-cube::before,.float-cube::after { content:""; position:absolute; inset:0; border:1px solid color-mix(in srgb,var(--fg) 16%, transparent); border-radius:5px; background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(150,150,150,.025)); box-shadow:inset 0 0 18px rgba(255,255,255,.14),0 8px 26px rgba(0,0,0,.035); }
+    .float-cube::after { transform:translate3d(7px,-7px,-15px); opacity:.55; }
+    .float-cube span { position:absolute; inset:0; border:1px solid color-mix(in srgb,var(--fg) 12%, transparent); transform:rotateY(90deg) translateZ(calc(var(--s)/2)); transform-origin:center; }
+    @keyframes aurora { 0% { transform:translate3d(-18px,18px,var(--z)) rotateX(18deg) rotateY(-24deg) rotateZ(-8deg); } 100% { transform:translate3d(50px,-30px,var(--z)) rotateX(-15deg) rotateY(32deg) rotateZ(9deg); } }
+    .intro { padding:clamp(90px,13vw,180px) 7vw; display:grid; grid-template-columns:1fr minmax(280px, .85fr); gap:8vw; align-items:center; }
+    .eyebrow { font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); margin:0 0 24px; }
+    .intro h2 { font-size:clamp(2.4rem,6vw,6.6rem); letter-spacing:-.07em; line-height:.95; margin:0; max-width:900px; }
+    .intro-copy { color:var(--muted); font-size:clamp(1rem,1.4vw,1.22rem); line-height:1.75; max-width:560px; }
+    .intro-copy strong { color:var(--fg); font-weight:600; }
+    .services { padding:100px 7vw 130px; position:relative; overflow:hidden; }
+    .section-head { display:flex; justify-content:space-between; align-items:end; gap:30px; margin-bottom:55px; }
+    .section-head h2 { font-size:clamp(2rem,5vw,5rem); letter-spacing:-.07em; line-height:.95; margin:0; }
+    .section-head p { color:var(--muted); max-width:250px; line-height:1.5; font-size:13px; }
+    .stage { min-height:740px; display:grid; place-items:center; position:relative; perspective:1200px; }
+    .stage::before { content:""; position:absolute; width:min(70vw,850px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,color-mix(in srgb,var(--fg) 7%,transparent),transparent 68%); filter:blur(22px); }
+    .cube-scene { width:clamp(230px,30vw,390px); height:clamp(230px,30vw,390px); position:relative; z-index:2; perspective:1200px; cursor:pointer; outline:none; }
+    .main-cube { width:100%; height:100%; position:absolute; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.2,.78,.2,1); }
+    .face { position:absolute; inset:0; display:grid; place-items:center; backface-visibility:hidden; border:1px solid var(--edge); border-radius:28px; background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.055)); backdrop-filter:blur(18px) saturate(135%); -webkit-backdrop-filter:blur(18px) saturate(135%); box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -18px 35px rgba(0,0,0,.035),var(--shadow); overflow:hidden; }
+    .face::before { content:""; position:absolute; inset:0; background:linear-gradient(120deg,rgba(255,255,255,.45),transparent 38%,transparent 65%,rgba(255,255,255,.13)); pointer-events:none; }
+    .face span { font-size:clamp(1.7rem,4vw,3.8rem); font-weight:700; letter-spacing:-.07em; position:relative; }
+    .face.front { transform:translateZ(calc(clamp(230px,30vw,390px)/2)); }
+    .face.back { transform:rotateX(180deg) translateZ(calc(clamp(230px,30vw,390px)/2)); }
+    .face.top { transform:rotateX(90deg) translateZ(calc(clamp(230px,30vw,390px)/2)); }
+    .face.bottom { transform:rotateX(-90deg) translateZ(calc(clamp(230px,30vw,390px)/2)); }
+    .side-panel { position:absolute; width:clamp(190px,22vw,290px); min-height:210px; top:50%; padding:24px; border:1px solid var(--line); border-radius:24px; background:color-mix(in srgb,var(--bg) 75%,transparent); backdrop-filter:blur(22px); box-shadow:var(--shadow); opacity:0; filter:blur(12px); transform:translateY(-50%) translateZ(-100px) scale(.88); transition:opacity .55s,filter .55s,transform .8s var(--ease); z-index:1; }
+    .side-panel.left { left:3%; transform:translateY(-50%) translateX(45px) rotateY(22deg) scale(.88); }
+    .side-panel.right { right:3%; transform:translateY(-50%) translateX(-45px) rotateY(-22deg) scale(.88); }
+    .side-panel.show { opacity:1; filter:blur(0); }
+    .side-panel.left.show { transform:translateY(-50%) translateX(0) rotateY(12deg) scale(1); }
+    .side-panel.right.show { transform:translateY(-50%) translateX(0) rotateY(-12deg) scale(1); }
+    .side-panel h3 { font-size:18px; letter-spacing:-.04em; margin:0 0 12px; }
+    .side-panel p { color:var(--muted); font-size:12px; line-height:1.6; margin:0 0 15px; }
+    .side-panel .price { font-size:25px; font-weight:700; letter-spacing:-.06em; }
+    .service-details { position:absolute; z-index:4; top:50%; left:50%; width:min(360px,80vw); transform:translate(-50%,-50%); text-align:center; opacity:0; filter:blur(12px); transition:opacity .45s .2s,filter .6s .2s; pointer-events:none; }
+    .service-details.show { opacity:1; filter:blur(0); }
+    .service-details h3 { font-size:clamp(1.5rem,3vw,2.4rem); letter-spacing:-.06em; margin:0 0 12px; }
+    .service-details p { color:var(--muted); line-height:1.65; font-size:14px; }
+    .service-details ul { list-style:none; padding:0; margin:18px 0; color:var(--muted); font-size:12px; line-height:2; }
+    .pill { border:1px solid var(--line); background:var(--fg); color:var(--bg); border-radius:999px; padding:14px 25px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .25s var(--ease),opacity .25s; font-size:12px; font-weight:600; }
+    .pill:hover { transform:scale(1.03); } .pill:active { transform:scale(.96); }
+    .cube-hint { position:absolute; bottom:20px; left:50%; transform:translateX(-50%); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
+    .dots { display:flex; gap:10px; position:absolute; bottom:54px; left:50%; transform:translateX(-50%); z-index:5; }
+    .dot { width:6px; height:6px; padding:0; border:0; border-radius:50%; background:var(--muted); opacity:.35; cursor:pointer; }
+    .dot.active { opacity:1; transform:scale(1.35); background:var(--fg); }
+    .plans { padding:100px 7vw 140px; border-top:1px solid var(--line); }
+    .plans-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .plan { min-width:0; }
+    .mini-wrap { height:210px; display:grid; place-items:center; perspective:900px; }
+    .mini-cube { width:130px; height:130px; position:relative; transform-style:preserve-3d; animation:mini-float 5s ease-in-out infinite; transition:transform .3s; }
+    .mini-cube .mini-face { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:12px; border:1px solid var(--edge); border-radius:16px; background:linear-gradient(145deg,rgba(255,255,255,.35),rgba(255,255,255,.06)); backdrop-filter:blur(12px); box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 15px 40px rgba(0,0,0,.1); font-size:12px; font-weight:600; }
+    .mini-face.f { transform:translateZ(65px); } .mini-face.b { transform:rotateY(180deg) translateZ(65px); } .mini-face.l { transform:rotateY(-90deg) translateZ(65px); } .mini-face.r { transform:rotateY(90deg) translateZ(65px); } .mini-face.t { transform:rotateX(90deg) translateZ(65px); } .mini-face.d { transform:rotateX(-90deg) translateZ(65px); }
+    @keyframes mini-float { 0%,100% { transform:translateY(0) rotateX(-12deg) rotateY(20deg); } 50% { transform:translateY(-12px) rotateX(10deg) rotateY(35deg); } }
+    .plan-copy { border-top:1px solid var(--line); padding:22px 4px; }
+    .plan-copy h3 { font-size:20px; letter-spacing:-.05em; margin:0 0 6px; }
+    .plan-price { color:var(--muted); font-size:13px; margin-bottom:18px; }
+    .plan-copy h4 { font-size:10px; text-transform:uppercase; letter-spacing:.16em; margin:18px 0 8px; }
+    .plan-copy ul { padding-left:16px; color:var(--muted); font-size:12px; line-height:1.9; margin:0; }
+    .plan-copy p { color:var(--muted); font-size:12px; line-height:1.7; min-height:42px; }
+    footer { border-top:1px solid var(--line); padding:45px 7vw; display:flex; justify-content:space-between; align-items:center; gap:25px; flex-wrap:wrap; }
+    .footer-links { display:flex; gap:10px; flex-wrap:wrap; }
+    .footer-links a { border:1px solid var(--line); border-radius:999px; padding:12px 17px; font-size:11px; transition:transform .2s; }
+    .footer-links a:hover { transform:translateY(-3px); }
+    .copyright { font-size:11px; color:var(--muted); }
+    .reveal { opacity:0; transform:translateY(30px); transition:opacity .8s var(--ease),transform .8s var(--ease); }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    @media (max-width:850px) {
+      .intro { grid-template-columns:1fr; gap:28px; padding-top:100px; }
+      .stage { min-height:950px; align-items:start; padding-top:30px; }
+      .cube-scene { width:250px; height:250px; margin-top:60px; }
+      .face.front { transform:translateZ(125px); } .face.back { transform:rotateX(180deg) translateZ(125px); } .face.top { transform:rotateX(90deg) translateZ(125px); } .face.bottom { transform:rotateX(-90deg) translateZ(125px); }
+      .side-panel { top:auto; bottom:105px; width:43%; min-height:160px; padding:15px; }
+      .side-panel.left { left:2%; transform:translateY(25px) rotateY(8deg); } .side-panel.right { right:2%; transform:translateY(25px) rotateY(-8deg); }
+      .side-panel.left.show,.side-panel.right.show { transform:translateY(0) rotateY(0); }
+      .service-details { top:390px; }
+      .plans-grid { grid-template-columns:1fr; gap:45px; }
+      .plan { display:grid; grid-template-columns:120px 1fr; gap:18px; align-items:center; }
+      .mini-wrap { height:150px; } .mini-cube { transform:scale(.72); }
+      .plan-copy { padding:15px 0; }
+      .section-head { align-items:start; flex-direction:column; }
+    }
+    @media (max-width:480px) {
+      .hero-word { font-size:22vw; }
+      .side-panel { bottom:90px; width:46%; min-height:175px; }
+      .side-panel h3 { font-size:14px; } .side-panel p { font-size:10px; } .side-panel .price { font-size:19px; }
+      .service-details { top:365px; width:90%; }
+      .stage { min-height:900px; }
+      .plan { grid-template-columns:100px 1fr; }
+      .mini-wrap { height:130px; } .mini-cube { transform:scale(.58); }
+    }
+
+    /* Refined hero: calm wordmark above a visible, single aurora-like stream of cubes. */
+    .hero { display:flex; flex-direction:column; justify-content:center; gap:clamp(35px,6vh,70px); padding:7vh 0 11vh; }
+    .hero-word { z-index:2; margin-top:-2vh; font-size:clamp(6rem,21vw,24rem); line-height:.82; transform:scaleY(1.17); letter-spacing:-.09em; }
+    .aurora-field { position:relative; inset:auto; width:100%; height:clamp(130px,22vh,230px); flex:none; overflow:hidden; perspective:1100px; }
+    .float-cube { position:absolute; width:var(--s); height:var(--s); left:var(--x); top:var(--y); transform-style:preserve-3d; opacity:var(--o); animation:aurora var(--t) ease-in-out infinite alternate; will-change:transform; }
+    .float-cube::before,.float-cube::after { content:""; position:absolute; inset:0; border:1px solid color-mix(in srgb,var(--fg) 42%, transparent); border-radius:4px; background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(150,150,150,.12)); box-shadow:inset 0 0 13px rgba(255,255,255,.5),0 7px 22px rgba(0,0,0,.10); }
+    .float-cube::after { transform:translate3d(7px,-7px,-13px); opacity:.8; background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(110,110,110,.12)); }
+    .float-cube span { position:absolute; inset:0; border:1px solid color-mix(in srgb,var(--fg) 35%, transparent); background:linear-gradient(135deg,rgba(255,255,255,.22),transparent); transform:rotateY(90deg) translateZ(calc(var(--s)/2)); transform-origin:center; }
+    @keyframes aurora {
+      0% { transform:translate3d(calc(var(--mx,0px) - 25px),calc(var(--my,0px) + 10px),var(--z)) rotateX(18deg) rotateY(-25deg) rotateZ(-8deg); }
+      100% { transform:translate3d(calc(var(--mx,0px) + 55px),calc(var(--my,0px) - 20px),var(--z)) rotateX(-15deg) rotateY(32deg) rotateZ(9deg); }
+    }
+    /* Side information is kept outside the central glass body, so nothing collides. */
+    .side-panel { top:50%; width:clamp(205px,21vw,280px); min-height:225px; padding:25px; z-index:3; }
+    .side-panel.left { left:2%; }
+    .side-panel.right { right:2%; }
+    .side-panel .panel-kicker { color:var(--muted); font-size:9px; letter-spacing:.18em; text-transform:uppercase; margin-bottom:13px; }
+    .side-panel h3 { font-size:19px; line-height:1.15; }
+    .side-panel p { font-size:12px; line-height:1.7; }
+    .side-panel .price { margin-top:17px; }
+    .cube-scene { z-index:2; }
+    .face { overflow:hidden; }
+    .face span { max-width:90%; text-align:center; font-size:clamp(1.55rem,3.3vw,3rem); overflow-wrap:anywhere; }
+    .cube-hint { bottom:15px; }
+    .dots { bottom:48px; }
+    .contact-footer { min-height:430px; padding:90px 7vw 28px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:32px; text-align:center; position:relative; }
+    .contact-footer h2 { margin:0; font-size:clamp(2.7rem,5.2vw,5.2rem); line-height:1; letter-spacing:-.075em; font-weight:800; }
+    .contact-footer .footer-links { justify-content:center; gap:12px; }
+    .contact-footer .footer-links a { min-width:92px; padding:13px 22px; border:1px solid var(--line); background:transparent; font-size:12px; font-weight:600; }
+    .contact-footer .footer-links .footer-primary { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+    .contact-footer .copyright { position:absolute; bottom:25px; left:0; right:0; font-size:11px; }
+    @media (max-width:850px) {
+      .hero { gap:35px; padding-bottom:12vh; }
+      .aurora-field { height:180px; }
+      .stage { min-height:850px; padding-top:25px; }
+      .side-panel { top:auto; bottom:115px; width:44%; min-height:185px; }
+      .side-panel.left { left:2%; }
+      .side-panel.right { right:2%; }
+      .contact-footer { min-height:380px; }
+    }
+    @media (max-width:480px) {
+      .hero-word { font-size:22vw; }
+      .aurora-field { height:145px; }
+      .float-cube { opacity:calc(var(--o) * .9); }
+      .stage { min-height:880px; }
+      .side-panel { bottom:105px; width:46%; min-height:190px; padding:14px; }
+      .side-panel h3 { font-size:14px; }
+      .side-panel p { font-size:10px; }
+      .side-panel .price { font-size:18px; }
+      .contact-footer { min-height:340px; padding-top:70px; }
+    }
+
+
+    .hero-word { color:var(--fg); -webkit-text-stroke:0; background:none; text-shadow:0 10px 24px rgba(0,0,0,.045); }
+    .aurora-field { filter:contrast(1.12); }
+    .float-cube { filter:drop-shadow(0 4px 8px rgba(0,0,0,.12)); }
+    body.dark .float-cube::before, body.dark .float-cube::after {
+      border-color:rgba(255,255,255,.68);
+      background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.035));
+      box-shadow:inset 0 0 14px rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.28);
+    }
+    body.dark .float-cube span { border-color:rgba(255,255,255,.55); }
+    .contact-footer .footer-links { display:flex; flex-wrap:wrap; align-items:flex-start; }
+    .social-link { display:flex; flex-direction:column; align-items:center; gap:9px; min-width:112px; }
+    .social-link small { color:var(--muted); font-size:10px; letter-spacing:.04em; }
+    .contact-footer .footer-links .social-link a { display:inline-flex; align-items:center; justify-content:center; min-width:112px; border-radius:999px; padding:14px 23px; border:1px solid var(--line); background:transparent; font-size:12px; font-weight:650; transition:transform .25s var(--ease),background .25s,color .25s; }
+    .contact-footer .footer-links .social-link:first-child a { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+    .contact-footer .footer-links .social-link a:hover { transform:scale(1.03); }
+    .contact-footer .footer-links .social-link a:active { transform:scale(.96); }
+    @media (max-width:480px) {
+      .contact-footer .footer-links { gap:16px 10px; }
+      .social-link { min-width:92px; }
+      .contact-footer .footer-links .social-link a { min-width:92px; padding:12px 15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
+  </style>
+</head>
+<body>
+  <div class="theme-wipe" id="themeWipe"></div>
+  <main>
+    <section class="hero" id="top">
+      <h1 class="hero-word">meksoo</h1>
+      <div class="aurora-field" id="auroraField" aria-hidden="true"></div>
+      <a class="hero-caption" href="#why">Scroll ↓</a>
+    </section>
+
+    <section class="intro" id="why">
+      <div class="reveal">
+        <p class="eyebrow">Зачем вам мои услуги</p>
+        <h2>Первое впечатление<br>должно работать.</h2>
+      </div>
+      <p class="intro-copy reveal">Создаю цифровые продукты, которые выглядят уверенно и работают быстро. <strong>Качество в деталях, скорость без лишней суеты и многофункциональность</strong> — от первой идеи до готового инструмента для вашего дела. Всё в едином стиле и с вниманием к тому, как этим будут пользоваться.</p>
+    </section>
+
+    <section class="services" id="services">
+      <div class="section-head reveal">
+        <div><p class="eyebrow">meksoo / services</p><h2>Что создаём<br>вместе?</h2></div>
+        <p>Поверните куб, чтобы выбрать направление. Каждая грань — отдельная услуга.</p>
+      </div>
+      <div class="stage">
+        <div class="side-panel left" id="panelLeft"><div class="panel-kicker">Описание</div><h3 id="panelTitleLeft"></h3><p id="panelDescLeft"></p><div class="price" id="panelPriceLeft"></div></div>
+        <div class="side-panel right" id="panelRight"><div class="panel-kicker">Внутри услуги</div><h3 id="panelTitleRight"></h3><p id="panelDescRight"></p><div class="price" id="panelPriceRight"></div></div>
+        <div class="cube-scene" id="cubeScene" role="button" tabindex="0" aria-label="Повернуть куб услуг">
+          <div class="main-cube" id="mainCube">
+            <div class="face front"><span>Sites</span></div>
+            <div class="face top"><span>Presentations</span></div>
+            <div class="face back"><span>Telegram Bots</span></div>
+            <div class="face bottom"><span>Design</span></div>
+          </div>
+        </div>
+        <div class="dots" id="dots"></div>
+        <div class="cube-hint">Нажми на куб</div>
+      </div>
+    </section>
+
+    <section class="plans" id="plans">
+      <div class="section-head reveal">
+        <div><p class="eyebrow">Sites / plans</p><h2>Сайты под<br>вашу задачу.</h2></div>
+        <p>Три формата — от короткого знакомства до полноценного рабочего инструмента.</p>
+      </div>
+      <div class="plans-grid" id="plansGrid"></div>
+    </section>
+  </main>
+  <footer class="contact-footer" id="contacts">
+    <h2>Написать мне</h2>
+    <div class="footer-links">
+      <div class="social-link"><a href="https://t.me/meksooo" target="_blank" rel="noopener noreferrer">Telegram</a><small>@meksooo</small></div>
+      <div class="social-link"><a href="https://vk.com/meksoo" target="_blank" rel="noopener noreferrer">ВКонтакте</a><small>meksoo</small></div>
+      <div class="social-link"><a href="https://www.tiktok.com/@1meksoo" target="_blank" rel="noopener noreferrer">TikTok</a><small>@1meksoo</small></div>
+    </div>
+    <div class="copyright">© meksoo</div>
+  </footer>
+
+  <script>
+    // Все редактируемые тексты, цены и ссылки собраны здесь.
+    const CONTENT = {
+      services: [
+        { id:"sites", title:"Sites", price:1099, desc:"Лендинги, многостраничные сайты, портфолио.", items:["Адаптивный дизайн","Быстрая загрузка","Готов к публикации"],
+          plans:[
+            { id:"card", name:"Сайт-визитка", price:499, includes:["Одна страница","Контакты и соцсети","Адаптивный дизайн"], why:"Чтобы вас находили в одном месте, а не в разбросанных соцсетях." },
+            { id:"landing", name:"Сайт-лендинг", price:689, includes:["Продающая страница","Форма заявки","Выгоды, отзывы, цены"], why:"Чтобы превращать посетителей в заявки и продавать одну услугу." },
+            { id:"work", name:"Рабочий сайт", price:1498, includes:["Несколько страниц и меню","Таблицы и результаты","Удобное обновление данных"], why:"Чтобы сайт работал как инструмент: каталог, расписание или результаты." }
+          ]},
+        { id:"presentations", title:"Presentations", price:499, desc:"Питч-деки и коммерческие предложения.", items:["Чистый дизайн слайдов","Единый стиль","Экспорт в PDF и PPTX"] },
+        { id:"bots", title:"Telegram Bots", price:2500, desc:"Магазины, запись, поддержка, автоответы.", items:["Удобные кнопки","Приём заявок и оплат","Запуск под ключ"] },
+        { id:"design", title:"Design", price:399, desc:"UI/UX, брендинг, графика.", items:["Уникальная концепция","Исходники в Figma","Правки включены"] }
+      ],
+      contacts: { telegram:"https://t.me/meksooo", vk:"https://vk.com/meksoo", tiktok:"https://www.tiktok.com/@1meksoo" }
+    };
+
+    const $ = (s, root=document) => root.querySelector(s);
+    const field = $("#auroraField");
+    // Пара десятков малозаметных кубов движутся по общей волнообразной траектории.
+    for (let i=0; i<24; i++) {
+      const c = document.createElement("div");
+      c.className = "float-cube";
+      const x = (i*43)%104 - 2, y = 8 + ((i*17)%72), size = 14 + ((i*7)%17);
+      c.style.cssText = `--x:${x}%;--y:${y}%;--s:${size}px;--z:${((i%5)-2)*48}px;--o:${.48+(i%4)*.09};--t:${13+(i%7)*2}s;animation-delay:${-i*1.1}s`;
+      c.innerHTML = "<span></span>";
+      field.appendChild(c);
+    }
+
+    // Ненавязчивое магнитное отклонение кубов курсором.
+    let pointer = {x:innerWidth/2,y:innerHeight/2};
+    window.addEventListener("pointermove", e => {
+      pointer = {x:e.clientX,y:e.clientY};
+      document.querySelectorAll(".float-cube").forEach(el => {
+        const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+        const dx=cx-pointer.x, dy=cy-pointer.y, d=Math.hypot(dx,dy);
+        const force=d<210 ? (210-d)/210*18 : 0;
+        el.style.setProperty("--mx", `${d<210 ? dx/(d||1)*force : 0}px`);
+        el.style.setProperty("--my", `${d<210 ? dy/(d||1)*force : 0}px`);
+      });
+    }, {passive:true});
+
+    const cube = $("#mainCube"), scene=$("#cubeScene"), left=$("#panelLeft"), right=$("#panelRight");
+    const dots=$("#dots");
+    let index=0, busy=false;
+    const themes=[false,true,false,true];
+    const formatPrice = n => "от " + n.toLocaleString("ru-RU") + " ₽";
+    CONTENT.services.forEach((s,i)=> {
+      const d=document.createElement("button"); d.className="dot"+(i===0?" active":""); d.setAttribute("aria-label",`Услуга ${i+1}`); d.addEventListener("click",()=>goTo(i)); dots.appendChild(d);
+    });
+    function setPanels(s) {
+      $("#panelTitleLeft").textContent=s.title;
+      $("#panelDescLeft").textContent=s.desc;
+      $("#panelPriceLeft").textContent=formatPrice(s.price);
+      $("#panelTitleRight").textContent="Что входит";
+      $("#panelDescRight").textContent=s.items.join(" · ");
+      $("#panelPriceRight").textContent=s.id==="sites" ? "3 формата" : "Выполнение под ключ";
+      left.classList.add("show"); right.classList.add("show");
+    }
+    function clearPanels(){left.classList.remove("show");right.classList.remove("show");}
+    function updateTheme(dark) {
+      const wipe=$("#themeWipe");
+      wipe.animate([{height:"0",opacity:1},{height:"100vh",opacity:1},{height:"0",opacity:0}],{duration:900,easing:"cubic-bezier(.65,0,.35,1)"});
+      document.body.classList.toggle("dark",dark);
+      document.querySelector('meta[name="theme-color"]').content=dark?"#050505":"#ffffff";
+    }
+    function render() {
+      const s=CONTENT.services[index];
+      cube.style.transform=`rotateX(${-index*90}deg)`;
+      updateTheme(themes[index]);
+      dots.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("active",i===index));
+      setPanels(s);
+      // На Sites показываем тарифы ниже; общий прайс на грани не дублирует цены тарифов.
+      if(index===0) $("#panelPriceLeft").textContent="3 формата";
+    }
+    function goTo(next) {
+      if(busy || next===index) return;
+      busy=true; clearPanels();
+      index=(next+4)%4;
+      setTimeout(()=>{render();busy=false;},220);
+    }
+    function nextFace(){goTo((index+1)%4);}
+    scene.addEventListener("click",nextFace);
+    scene.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();nextFace();}});
+    render();
+
+    const grid=$("#plansGrid");
+    const sitePlans=CONTENT.services[0].plans;
+    sitePlans.forEach((p,i)=>{
+      const article=document.createElement("article"); article.className="plan reveal";
+      article.innerHTML=`
+        <div class="mini-wrap"><div class="mini-cube" data-tilt="${i}">
+          <div class="mini-face f">${p.name}</div><div class="mini-face b">${p.name}</div><div class="mini-face l">meksoo</div><div class="mini-face r">3D</div><div class="mini-face t"> </div><div class="mini-face d"> </div>
+        </div></div>
+        <div class="plan-copy"><h3>${p.name}</h3><div class="plan-price">${p.price.toLocaleString("ru-RU")} ₽</div>
+          <h4>Что входит</h4><ul>${p.includes.map(x=>`<li>${x}</li>`).join("")}</ul>
+          <h4>Зачем нужен</h4><p>${p.why}</p>
+          <a class="pill" href="https://t.me/meksooo" target="_blank" rel="noreferrer">Заказать</a>
+        </div>`;
+      grid.appendChild(article);
+    });
+    document.querySelectorAll(".mini-cube").forEach(el=>{
+      el.addEventListener("pointermove",e=>{
+        const r=el.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+        el.style.animationPlayState="paused"; el.style.transform=`rotateX(${-y*35}deg) rotateY(${x*45+25}deg)`;
+      });
+      el.addEventListener("pointerleave",()=>{el.style.animationPlayState="running";el.style.transform="";});
+    });
+    const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");observer.unobserve(e.target);}}),{threshold:.12});
+    document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+  </script>
+</body>
+</html>
